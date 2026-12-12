@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar'
+import SendPanel from './SendPanel'
 
 export default function TopNav({ pseudoId, activeTab, onTabChange, onOpenProfile, isSignedIn, authReady = true, onRequestSignIn }) {
   const tabs = [
@@ -13,6 +14,7 @@ export default function TopNav({ pseudoId, activeTab, onTabChange, onOpenProfile
   // gives the feed more room without losing quick access to navigation.
   const [hidden, setHidden] = useState(false)
   const lastY = useRef(0)
+  const [sendOpen, setSendOpen] = useState(false)
 
   useEffect(() => {
     lastY.current = window.scrollY
@@ -36,12 +38,12 @@ export default function TopNav({ pseudoId, activeTab, onTabChange, onOpenProfile
 
   return (
     <div
-      className={`sticky top-0 z-30 mx-auto max-w-2xl px-4 pt-6 pb-2 bg-base-950/80 backdrop-blur transition-transform duration-300 ${
+      className={`sticky top-0 z-30 w-full bg-gradient-to-b from-base-950/95 via-base-950/70 to-transparent backdrop-blur-sm transition-transform duration-300 ${
         hidden ? '-translate-y-[calc(100%+1rem)]' : 'translate-y-0'
       }`}
     >
-      <div className="flex items-center gap-3">
-        <div className="flex min-w-0 flex-1 items-center justify-between rounded-2xl border border-hush-500/30 bg-base-900/70 px-3 py-3 shadow-lg shadow-hush-500/5">
+      <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 pt-6 pb-2">
+        <div className="flex min-w-0 flex-1 items-center justify-between rounded-2xl border border-hush-400/50 bg-base-900/70 px-3 py-3 shadow-lg shadow-hush-500/20">
           <span className="truncate font-display text-lg font-medium text-zinc-50">
             Unspoken
           </span>
@@ -67,6 +69,15 @@ export default function TopNav({ pseudoId, activeTab, onTabChange, onOpenProfile
           </div>
         </div>
 
+        <button
+          type="button"
+          onClick={() => setSendOpen(true)}
+          aria-label="Send to someone"
+          className="flex shrink-0 items-center justify-center self-stretch rounded-2xl border border-hush-400/50 bg-base-900/70 px-3 text-zinc-400 shadow-lg shadow-hush-500/20 hover:text-hush-300"
+        >
+          <EnvelopeIcon className="h-5 w-5" />
+        </button>
+
         {/* Profile button for everyone — signed in or not. Visitors without an
             account see the posts made from this browser's anonymous id, and
             can sign in from inside the profile panel. */}
@@ -74,7 +85,7 @@ export default function TopNav({ pseudoId, activeTab, onTabChange, onOpenProfile
           <button
             type="button"
             onClick={onOpenProfile}
-            className="flex shrink-0 flex-col items-center gap-1 rounded-2xl border border-white/10 bg-base-900/70 px-3 py-3 text-zinc-400 hover:text-zinc-200"
+            className="flex shrink-0 flex-col items-center gap-1 rounded-2xl border border-hush-400/50 bg-base-900/70 px-3 py-3 text-zinc-400 shadow-lg shadow-hush-500/20 hover:text-zinc-200"
           >
             <Avatar
               pseudoId={pseudoId}
@@ -90,6 +101,12 @@ export default function TopNav({ pseudoId, activeTab, onTabChange, onOpenProfile
           </button>
         )}
       </div>
+      <SendPanel
+        open={sendOpen}
+        onClose={() => setSendOpen(false)}
+        isSignedIn={isSignedIn}
+        onRequestSignIn={() => { setSendOpen(false); onRequestSignIn?.() }}
+      />
     </div>
   )
 }
@@ -126,6 +143,15 @@ function BellIcon({ className, filled }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8">
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9" />
+    </svg>
+  )
+}
+
+function EnvelopeIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
     </svg>
   )
 }

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
-import { moderateContent, needsSupportBanner } from '../lib/moderation'
+import { moderateContent, needsSupportBanner, moderateRemote } from '../lib/moderation'
 import { checkPostRateLimit, recordPost } from '../lib/rateLimit'
 import { detectDirection } from '../lib/language'
 import { saveOwnerToken } from '../lib/pseudoId'
@@ -14,6 +14,14 @@ export default function ConfessionForm({ pseudoId, onPosted }) {
   const [showSupportNote, setShowSupportNote] = useState(false)
   const [justPosted, setJustPosted] = useState(null)
   const [shareCopied, setShareCopied] = useState(false)
+  const [isPublic, setIsPublic] = useState(true)
+  const [signedIn, setSignedIn] = useState(false)
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)))
+    const { data: l } = supabase.auth.onAuthStateChange((_e, sess) => setSignedIn(Boolean(sess)))
+    return () => l.subscription.unsubscribe()
+  }, [])
 
   const remaining = MAX_CHARS - content.length
   const overLimit = remaining < 0
@@ -48,12 +56,19 @@ export default function ConfessionForm({ pseudoId, onPosted }) {
 
     setStatus({ type: 'posting' })
 
+    const remote = await moderateRemote(content.trim())
+    if (!remote.allowed) {
+      setStatus({ type: 'error', message: remote.reason })
+      return
+    }
+
     const ownerToken = crypto.randomUUID()
 
     const { data, error } = await supabase.rpc('create_post', {
       p_pseudo_id: pseudoId,
       p_content: content.trim(),
       p_owner_token: ownerToken,
+      p_is_public: isPublic,
     })
 
     if (error) {
@@ -89,7 +104,7 @@ export default function ConfessionForm({ pseudoId, onPosted }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-white/5 bg-base-900/60 p-4 sm:p-5 shadow-lg shadow-black/20 backdrop-blur"
+      className="rounded-2xl border border-hush-400/40 bg-base-900/60 p-4 sm:p-5 shadow-lg shadow-hush-500/10 backdrop-blur"
     >
       <label htmlFor="confession" className="sr-only">
         Write what's on your mind
@@ -112,6 +127,23 @@ export default function ConfessionForm({ pseudoId, onPosted }) {
           Crisis Lifeline), or find a local helpline at findahelpline.com.
         </p>
       )}
+
+      <div className={`flex gap-2 pb-2 text-xs ${signedIn ? '' : 'hidden'}`}>
+        {[[true, 'Public'], [false, 'Only me']].map(([val, label]) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setIsPublic(val)}
+            className={`rounded-full border px-3 py-1 ${
+              isPublic === val
+                ? 'border-hush-500 bg-hush-500/10 text-hush-400'
+                : 'border-white/10 text-zinc-400'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       <div className="flex items-center justify-between gap-3 pt-1">
         <span

@@ -8,7 +8,7 @@ const PAGE_SIZE = 20
 // applies on a person's profile page.
 const POOL_SIZE = 300
 const REACTIONS_KEY = 'unsaid_my_reactions'
-const POST_COLUMNS = 'id, created_at, content, pseudo_id, likes_count, comments_count'
+const POST_COLUMNS = 'id, created_at, content, pseudo_id, likes_count, comments_count, is_public'
 
 function getLikedPostIdsLocal() {
   try {
@@ -79,6 +79,7 @@ export default function ConfessionFeed({ refreshSignal, pseudoId, onlyLiked, blo
     const { data, error: fetchError } = await supabase
       .from('posts')
       .select(POST_COLUMNS)
+      .eq('is_public', true)
       .order('created_at', { ascending: false })
       .range(0, POOL_SIZE - 1)
 
@@ -139,7 +140,7 @@ export default function ConfessionFeed({ refreshSignal, pseudoId, onlyLiked, blo
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
-        if (active && data) addOwnPost(data)
+        if (active && data && data.is_public !== false) addOwnPost(data)
       })
     return () => {
       active = false
@@ -169,6 +170,7 @@ export default function ConfessionFeed({ refreshSignal, pseudoId, onlyLiked, blo
     const channel = supabase
       .channel('public:posts')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, (payload) => {
+        if (payload.new.is_public === false) return
         if (payload.new.pseudo_id === pseudoIdRef.current) addOwnPost(payload.new)
         else addOtherPost(payload.new)
       })
