@@ -1,5 +1,8 @@
 import { supabase } from '../supabaseClient'
 
+const SYNTH_DOMAIN = 'unsaid-anon-confess.vercel.app'
+const LEGACY_DOMAIN = 'unspoken.local'
+
 function friendlyAuthError(rawMessage) {
   const msg = (rawMessage || '').toLowerCase()
 
@@ -88,7 +91,7 @@ export async function signInWithEmail(email, password, captchaToken) {
 //   2. Dashboard -> Authentication -> Attack Protection: turn on Leaked
 //      Password Protection.
 function pseudoIdToSyntheticEmail(pseudoId) {
-  return `${pseudoId.replace('#', '').toLowerCase()}@unspoken.local`
+  return `${pseudoId.replace('#', '').toLowerCase()}@${SYNTH_DOMAIN}`
 }
 
 export async function signUpWithPseudoId(pseudoId, password, proof, captchaToken) {
@@ -131,19 +134,23 @@ export async function signUpWithPseudoId(pseudoId, password, proof, captchaToken
 }
 
 export async function signInWithPseudoId(pseudoId, password, captchaToken) {
-  const { error } = await supabase.auth.signInWithPassword({
-    email: pseudoIdToSyntheticEmail(pseudoId),
-    password,
-    options: { captchaToken },
-  })
-  if (error) {
-    if (error.message?.toLowerCase().includes('invalid login credentials')) {
-      throw new Error('Incorrect id or password.')
-    }
-    throw new Error(friendlyAuthError(error.message))
+  const name = pseudoId.replace('#', '').toLowerCase()
+  let lastError = null
+  for (const domain of [SYNTH_DOMAIN, LEGACY_DOMAIN]) {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: `${name}@${domain}`,
+      password,
+      options: { captchaToken },
+    })
+    if (!error) return
+    lastError = error
+    if (!(error.message || '').toLowerCase().includes('invalid login credentials')) break
   }
+  if ((lastError.message || '').toLowerCase().includes('invalid login credentials')) {
+    throw new Error('Incorrect id or password.')
+  }
+  throw new Error(friendlyAuthError(lastError.message))
 }
-
 export async function requestPasswordReset(email, captchaToken) {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: window.location.origin,
@@ -163,6 +170,7 @@ export async function signOut() {
 }
 
 export async function fetchOwnPseudoId(userId) {
+  if (!userId) return null
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data, error } = await supabase
       .from('profiles')
