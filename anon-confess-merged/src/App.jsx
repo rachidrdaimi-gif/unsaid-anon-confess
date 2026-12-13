@@ -14,6 +14,7 @@ import AdminPanel from './components/AdminPanel'
 import TrendingFeed from './components/TrendingFeed'
 import MessagesPanel from './components/MessagesPanel'
 import MessagesFab from './components/MessagesFab'
+import EncryptionNudge from './components/EncryptionNudge'
 
 export default function App() {
   const [pseudoId, setPseudoId] = useState(getPseudoId)
@@ -150,6 +151,7 @@ export default function App() {
         onRequestSignIn={() => setAuthOpen(true)}
       />
 
+      <EncryptionNudge ownPseudoId={pseudoId} isSignedIn={isSignedIn} refreshKey={messagesClosedCount} onOpen={() => handleOpenMessages()} />
       <main className="mx-auto max-w-2xl px-4 pt-6 space-y-6">
         {activeTab === 'home' && (
           <>

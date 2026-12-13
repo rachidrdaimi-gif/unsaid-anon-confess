@@ -181,7 +181,7 @@ async function sharedKey(own, peer) {
   if (!local) throw new Error('Your messages are locked on this device.')
   const peerPub = await fetchPeerPublic(peer)
   if (!peerPub) {
-    throw new Error("This person hasn't turned on encryption yet. Ask them to open Messages once.")
+    throw new Error("This person hasn't turned on private messages yet. Try again once they have.")
   }
   const cacheKey = `${own}|${peer}|${peerPub}|${local.pub}`
   if (sharedCache.has(cacheKey)) return sharedCache.get(cacheKey)
