@@ -279,7 +279,7 @@ export default function AdminPanel({ onClose }) {
                   const alreadyBanned = bannedLoaded && banned.some((b) => b.pseudo_id === authorId)
                   return (
                     <div key={r.id} className="rounded-xl border border-white/10 bg-base-800 p-3 text-sm">
-                      <p className="text-zinc-200 whitespace-pre-wrap">{r.posts?.content}</p>
+                      <p className="text-zinc-200 whitespace-pre-wrap [overflow-wrap:anywhere]">{r.posts?.content}</p>
                       <div className="mt-2 text-xs text-zinc-500">
                         Author: <span className="text-hush-400">{authorId}</span> · Reported
                         by <span className="text-hush-400">{r.reporter_pseudo_id}</span> · Reason: {r.reason}
@@ -399,7 +399,7 @@ export default function AdminPanel({ onClose }) {
                                 <span>{r.reason}</span>
                                 <span>{new Date(r.created_at).toLocaleDateString()}</span>
                               </div>
-                              <p className="mt-1 whitespace-pre-wrap text-zinc-300">
+                              <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-zinc-300">
                                 {r.posts?.content || '(post no longer available)'}
                               </p>
                               <a
