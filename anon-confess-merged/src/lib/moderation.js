@@ -1,3 +1,4 @@
+import { supabase } from '../supabaseClient'
 /**
  * Lightweight client-side moderation.
  *
@@ -111,4 +112,22 @@ export function moderateContent(text) {
 /** Non-blocking: flags posts that might warrant a gentle crisis-resource nudge. */
 export function needsSupportBanner(text) {
   return SUPPORT_TRIGGERS.some((pattern) => pattern.test(text))
+}
+
+export async function moderateRemote(text) {
+  try {
+    const { data, error } = await supabase.functions.invoke('moderate', {
+      body: { text },
+    })
+    if (error || !data) return { allowed: true }
+    if (data.allowed === false || data.flagged === true) {
+      return {
+        allowed: false,
+        reason: data.reason || 'This space is for support, not harassment or hate. Please rephrase.',
+      }
+    }
+  } catch {
+    // fail-open: local filter stays the first line of defence
+  }
+  return { allowed: true }
 }

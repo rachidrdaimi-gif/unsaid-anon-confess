@@ -151,7 +151,7 @@ export default function ConfessionCard({ post, menuKey, pseudoId, onBlocked, onD
   }
 
   return (
-    <article className="relative animate-fade-up rounded-2xl border border-white/10 bg-base-900/50 p-4 sm:p-5 shadow-lg shadow-black/20">
+    <article className="relative animate-fade-up rounded-2xl border border-hush-400/40 bg-base-900/50 p-4 sm:p-5 shadow-lg shadow-hush-500/10 transition hover:border-hush-400/70">
       {/* soft gradient wash, purely decorative — rounded itself so it never
           needs overflow-hidden on the card (that would also clip the
           report/block dropdown menu below) */}

@@ -149,6 +149,34 @@ export default function ProfilePanel({
     setModBusy(false)
   }
 
+  const [balance, setBalance] = useState(0)
+  const [txs, setTxs] = useState([])
+  const [txOpen, setTxOpen] = useState(false)
+  const [topUpOpen, setTopUpOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isOwnProfile || !isSignedIn) return
+    let active = true
+    supabase
+      .from('wallets')
+      .select('balance')
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active) setBalance(data?.balance ?? 0)
+      })
+    supabase
+      .from('transactions')
+      .select('id, delta, reason, created_at')
+      .order('created_at', { ascending: false })
+      .limit(20)
+      .then(({ data }) => {
+        if (active) setTxs(data ?? [])
+      })
+    return () => {
+      active = false
+    }
+  }, [isOwnProfile, isSignedIn])
+
   const [avatarBusy, setAvatarBusy] = useState(false)
   const [avatarError, setAvatarError] = useState(null)
   const fileInputRef = useRef(null)
@@ -261,6 +289,15 @@ export default function ProfilePanel({
         </div>
 
         <div className="mb-4 flex items-center gap-4">
+          {isOwnProfile && isSignedIn && (
+            <button
+              type="button"
+              onClick={() => setTxOpen((v) => !v)}
+              className="order-last ml-auto rounded-full border border-hush-400/50 bg-hush-500/10 px-3 py-1.5 text-xs font-medium text-hush-300 hover:bg-hush-500/20"
+            >
+              {balance} pts
+            </button>
+          )}
           <div className="relative shrink-0">
             <Avatar pseudoId={pseudoId} size={56} />
             {isOwnProfile && isSignedIn && (
@@ -408,6 +445,53 @@ export default function ProfilePanel({
         )}
 
         <div className="mb-4">
+          {isOwnProfile && isSignedIn && (
+            <div className="mb-4 space-y-2">
+              <button
+                type="button"
+                onClick={() => setTopUpOpen((v) => !v)}
+                className="w-full rounded-full border border-hush-400/50 bg-hush-500/10 px-4 py-2 text-xs text-hush-300 hover:bg-hush-500/20"
+              >
+                Top up points
+              </button>
+              {topUpOpen && (
+                <div className="rounded-xl border border-white/10 p-3 text-xs">
+                  <div className="grid grid-cols-3 gap-2">
+                    {[50, 150, 500].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        disabled
+                        className="cursor-not-allowed rounded-lg border border-white/10 py-2 text-zinc-500"
+                      >
+                        {n} pts
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-zinc-500">Payments are not connected yet.</p>
+                </div>
+              )}
+              {txOpen && (
+                <div className="rounded-xl border border-white/10 p-3 text-xs">
+                  <div className="mb-1 text-zinc-500">Recent activity</div>
+                  {txs.length === 0 ? (
+                    <p className="text-zinc-600">No activity yet.</p>
+                  ) : (
+                    <ul className="space-y-1">
+                      {txs.map((t) => (
+                        <li key={t.id} className="flex justify-between text-zinc-400">
+                          <span>{t.reason}</span>
+                          <span className={t.delta >= 0 ? 'text-hush-300' : 'text-rose-400'}>
+                            {t.delta > 0 ? '+' : ''}{t.delta}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           <div className="mb-1 text-xs text-zinc-500">Engagement, last 14 days</div>
           <EngagementChart posts={posts} />
         </div>
