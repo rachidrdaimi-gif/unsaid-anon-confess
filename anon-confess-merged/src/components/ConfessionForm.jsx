@@ -6,7 +6,7 @@ import { detectDirection } from '../lib/language'
 import { saveOwnerToken } from '../lib/pseudoId'
 import { sharePost } from '../lib/share'
 
-const MAX_CHARS = 500
+const MAX_CHARS = 1000
 
 export default function ConfessionForm({ pseudoId, onPosted }) {
   const [content, setContent] = useState('')
@@ -102,7 +102,7 @@ export default function ConfessionForm({ pseudoId, onPosted }) {
         placeholder="Say the thing you haven't said out loud yet…"
         rows={4}
         maxLength={MAX_CHARS + 20}
-        className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+        className="no-scrollbar w-full resize-none bg-transparent text-[15px] leading-relaxed text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
       />
 
       {showSupportNote && (

@@ -15,7 +15,7 @@ import EncryptionGate from './EncryptionGate'
 import { fingerprint } from '../lib/e2ee'
 
 const PSEUDO_RE = /^#AnonUser[0-9]{4,6}$/
-const MAX_LEN = 100
+const MAX_LEN = 200
 
 function timeAgo(isoString) {
   const seconds = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000)

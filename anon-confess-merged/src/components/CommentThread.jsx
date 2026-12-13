@@ -79,7 +79,7 @@ export default function CommentThread({ postId, pseudoId, open, onOpenProfile, i
       setError(
         rpcError.message?.includes('rate limit')
           ? rpcError.message.includes('daily')
-            ? "You've reached today's limit of 2 comments. Try again tomorrow."
+            ? "You've reached today's limit of 20 comments. Try again tomorrow."
             : 'Slow down a little — try again shortly.'
           : "Couldn't post your comment right now."
       )

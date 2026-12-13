@@ -5,7 +5,7 @@
  */
 const POST_LOG_KEY = 'unsaid_post_log'
 const MIN_SECONDS_BETWEEN_POSTS = 15
-const MAX_POSTS_PER_DAY = 5
+const MAX_POSTS_PER_DAY = 10
 
 function readLog() {
   try {

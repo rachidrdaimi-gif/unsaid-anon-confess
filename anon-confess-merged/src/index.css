@@ -42,3 +42,12 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Hide the scrollbar (scrolling still works) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

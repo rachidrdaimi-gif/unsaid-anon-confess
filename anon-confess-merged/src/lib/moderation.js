@@ -91,8 +91,8 @@ export function moderateContent(text) {
   if (!trimmed) {
     return { allowed: false, reason: 'Write something before sharing.' }
   }
-  if (trimmed.length > 500) {
-    return { allowed: false, reason: 'Keep it under 500 characters.' }
+  if (trimmed.length > 1000) {
+    return { allowed: false, reason: 'Keep it under 1000 characters.' }
   }
 
   for (const pattern of BLOCKED_PATTERNS) {

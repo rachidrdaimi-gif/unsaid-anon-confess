@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { signOut } from '../lib/authIdentity'
-import { compressImage } from '../lib/imageCompress'
 import { avatarStoragePath, setAvatarLocal } from '../lib/avatarCache'
 import Avatar from './Avatar'
 import ConfessionCard from './ConfessionCard'
@@ -41,9 +40,10 @@ function EngagementChart({ posts }) {
   )
 }
 
-// Client-side ceiling before we even try to compress — no point decoding a
-// 40MB photo just to find out it won't fit. The real, unspoofable limit is
-// the storage bucket's file_size_limit (1MB) enforced server-side.
+// Client-side ceiling on the picked file. Pictures are uploaded as-is (no
+// compression). The real, unspoofable limits are the storage bucket's
+// file_size_limit (10MB) and allowed image types, enforced server-side.
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_SOURCE_BYTES = 10 * 1024 * 1024
 
 /**
@@ -187,8 +187,8 @@ export default function ProfilePanel({
     e.target.value = '' // so choosing the same file again still fires this
     if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      setAvatarError('Please choose an image file.')
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setAvatarError('Please choose a JPG, PNG, WebP or GIF image.')
       return
     }
     if (file.size > MAX_SOURCE_BYTES) {
@@ -204,16 +204,9 @@ export default function ProfilePanel({
     // picture fully replaces the old one instead of leaving it behind.
     const path = avatarStoragePath(pseudoId)
 
-    const blob = await compressImage(file).catch(() => null)
-    if (!blob) {
-      setAvatarBusy(false)
-      setAvatarError('Could not process that image.')
-      return
-    }
-
     const { error: uploadError } = await supabase.storage
       .from('avatars')
-      .upload(path, blob, { upsert: true, cacheControl: '3600', contentType: 'image/jpeg' })
+      .upload(path, file, { upsert: true, cacheControl: '3600', contentType: file.type })
 
     if (uploadError) {
       setAvatarBusy(false)
