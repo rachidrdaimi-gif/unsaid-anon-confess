@@ -316,7 +316,7 @@ function Thread({ ownPseudoId, peer, onBack, onClose }) {
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div
                 dir={detectDirection(m.content)}
-                className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${
+                className={`max-w-[80%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl px-3.5 py-2 text-sm ${
                   mine ? 'rounded-br-md bg-hush-600 text-white' : 'rounded-bl-md bg-base-800 text-zinc-200'
                 }`}
               >

@@ -164,7 +164,7 @@ export default function ConfessionCard({ post, menuKey, pseudoId, onBlocked, onD
       />
 
       <div className="relative">
-        <p dir={dir} className="whitespace-pre-wrap text-[15px] leading-relaxed text-zinc-100">
+        <p dir={dir} className="whitespace-pre-wrap min-w-0 [overflow-wrap:anywhere] text-[15px] leading-relaxed text-zinc-100">
           {post.content}
         </p>
 

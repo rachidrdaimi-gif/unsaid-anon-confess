@@ -152,7 +152,7 @@ export default function CommentThread({ postId, pseudoId, open, onOpenProfile, i
                   {c.pseudo_id}
                 </button>{' '}
                 <span className="text-zinc-500 text-[11px]">{timeAgo(c.created_at)}</span>
-                <p dir={detectDirection(c.content)} className="text-sm text-zinc-200 whitespace-pre-wrap">
+                <p dir={detectDirection(c.content)} className="text-sm text-zinc-200 whitespace-pre-wrap min-w-0 [overflow-wrap:anywhere]">
                   {c.content}
                 </p>
               </div>
